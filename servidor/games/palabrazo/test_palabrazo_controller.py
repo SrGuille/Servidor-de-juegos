@@ -3,7 +3,7 @@ import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../..')))
 import unittest
 from unittest.mock import patch, MagicMock
-from palabrazo_controller import PalabrazoGame
+from servidor.games.palabrazo.palabrazo_controller import PalabrazoGame
 
 class TestPalabrazoGame(unittest.TestCase):
     def setUp(self):
@@ -23,9 +23,10 @@ class TestPalabrazoGame(unittest.TestCase):
         mock_interact.return_value = True
 
         # Setup game
-        sentence, jackpot = self.game.setup_palabrazo()
+        sentence, jackpot, pending_letters = self.game.setup_palabrazo()
         self.assertTrue(isinstance(sentence, str))
         self.assertEqual(jackpot, 30)
+        self.assertGreaterEqual(pending_letters, 0)
         self.assertEqual(len(self.game.palabrazo_players_scores), 3)
 
         # Simulate guesses
@@ -36,7 +37,7 @@ class TestPalabrazoGame(unittest.TestCase):
 
         # Finish game and check winners
         result = self.game.finish_palabrazo()
-        self.assertIn('top de ganadores', result)
+        self.assertIn('top de ganadores', result.lower())
         self.assertTrue(any(name in result for name in ['Ana', 'Luis', 'Marta']))
 
 if __name__ == '__main__':

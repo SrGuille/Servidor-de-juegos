@@ -48,7 +48,7 @@ class FlareCurseEngine:
     It is intentionally isolated from coins/prizes: no economy writes are performed.
     """
 
-    COLORS = ["red", "green", "blue", "purple"]
+    COLORS = ["red", "green", "blue", "purple", "orange"]
 
     # Timings tuned for phase 1 baseline.
     INITIAL_DELAY_SECONDS = 7.0
@@ -66,9 +66,11 @@ class FlareCurseEngine:
 
     # Configurable mapping: minimum alive players -> maximum concurrent colors.
     COLOR_CONCURRENCY_RULES = (
-        (10, 3),
-        (7, 2),
+        (10, 4),
+        (7, 3),
+        (4, 2),
         (3, 1),
+        (2, 1),
     )
 
     # Music intensity (phase 1 server decisions; client may choose to use/ignore).
@@ -719,7 +721,7 @@ class FlareCurseEngine:
                 continue
 
             elapsed_since_off = now - player.last_face_expires_at
-            if 0.0 <= elapsed_since_off <= self.GHOST_POST_FACE_GRACE_SECONDS:
+            if 0.0 <= elapsed_since_off <= self.GHOST_POST_FACE_GRACE_SECONDS + 0.0009:
                 recent_players.append(player.name)
 
         return recent_players
@@ -1041,7 +1043,7 @@ class FlareCurseEngine:
 
         event_types = sorted({str(event["type"]) for event in self._match_event_log})
         if event_types:
-            palette = plt.cm.get_cmap("tab20", max(1, len(event_types)))
+            palette = plt.get_cmap("tab20", max(1, len(event_types)))
             score_ceiling = max(
                 [self.INTENSITY_THRESHOLD_HIGH, self.INTENSITY_THRESHOLD_LOW] + (eval_scores if eval_scores else [0.0])
             )
@@ -1159,13 +1161,15 @@ class FlareCurseEngine:
 
     def _concurrent_colors_limit_locked(self) -> int:
         alive_count = sum(1 for p in self._players.values() if p.alive)
-        target_colors = self._configured_colors_for_alive_count(alive_count)
-        return min(target_colors, len(self._active_colors))
+        return self._configured_colors_for_alive_count(alive_count)
 
     def _initial_total_colors(self, initial_alive_count: int) -> int:
         configured_initial = self._configured_initial_total_colors()
         if configured_initial is not None:
             return configured_initial
+
+        if initial_alive_count <= 1:
+            return 0
 
         target_colors = self._configured_colors_for_alive_count(initial_alive_count)
         return min(target_colors, len(self.COLORS))
