@@ -303,7 +303,7 @@ class PalabrazoGame:
         for name in self.palabrazo_players_scores:
             q.add_coins_to_player(name, -self.SEED_JACKPOT_PER_PLAYER)
 
-    def setup_palabrazo(self) -> Tuple[str, int]:
+    def setup_palabrazo(self) -> Tuple[str, int, int]:
         """
             Sets up the players, sentence and the jackpot based on the number of players
         """
@@ -540,4 +540,3 @@ class PalabrazoGame:
 
         self.players_lock.release()
         print(f"[give_prizes] Devuelve: {players_and_prize}")
-

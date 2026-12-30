@@ -21,6 +21,7 @@ class MainController:
         self.transition_to_next_game()
 
         # TODO comment stats 2024
+        """
         prizes_evolution, prize_winners = s.get_prizes_evolution()
         coins_evolution = s.get_coins_evolution()
         s.plot_coins_evolution(coins_evolution, prize_winners, width=15, height=8, year=2025, id='global')
@@ -29,7 +30,7 @@ class MainController:
         splited_coins_evolution = s.split_coins_evolution(coins_evolution, group_size=6)
         for id, group in enumerate(splited_coins_evolution):
             s.plot_coins_evolution(group, prize_winners, width=15, height=5, year=2025, id=id + 1)
-
+        """
         # Game control flags
         """ 
             Means that the players can join and interact with it.

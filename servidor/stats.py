@@ -26,6 +26,9 @@ def correct_coins_evolution(coins_evolution):
     """
         If the data of a whole game is 0 (all the players have 0 coins), we make the average of the previous and next game
     """
+    if not coins_evolution:
+        return coins_evolution
+
     players = list(coins_evolution.keys())
     num_games = len(next(iter(coins_evolution.values())))
 
@@ -51,7 +54,10 @@ def split_coins_evolution(coins_evolution, group_size=5):
         (the best x players and so on)
     """
     # Calculate the average number of coins for each player
-    player_averages = {player: sum(coins) / len(coins) for player, coins in coins_evolution.items()}
+    player_averages = {
+        player: sum(coins) / len(coins) if coins else 0
+        for player, coins in coins_evolution.items()
+    }
     # Sort players by their average number of coins in descending order
     sorted_players = sorted(player_averages, key=player_averages.get, reverse=True)
 
@@ -76,7 +82,7 @@ def plot_coins_evolution(evolution, prize_winners, width=10, height=5, year=2024
 
     # Generate a colormap with enough unique colors
     num_players = len(evolution)
-    colors = plt.cm.get_cmap('tab20', num_players)  # 'tab20' colormap has 20 distinct colors
+    colors = plt.get_cmap('tab20', num_players)  # 'tab20' colormap has 20 distinct colors
 
     all_game_numbers = set()
     for idx, (player, coins) in enumerate(evolution.items()):
@@ -159,7 +165,7 @@ def plot_prizes_evolution(prizes_evolution, width=15, height=5, year=2024):
 
     # Generate a colormap with enough unique colors
     num_players = len(prizes_evolution)
-    colors = plt.cm.get_cmap('tab20', num_players)  # 'tab20' colormap has 20 distinct colors
+    colors = plt.get_cmap('tab20', num_players)  # 'tab20' colormap has 20 distinct colors
 
     all_game_numbers = set()
     for idx, (player, games) in enumerate(prizes_evolution.items()):
@@ -203,8 +209,6 @@ def generate_test(num_players, game_numbers):
 
 #test = generate_test(15, 50)
 #plot_evolution(test, 'Monedas', 20, 10)
-
-
 
 
 
